@@ -1,0 +1,30 @@
+name: Build Kernel
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v3
+
+      - name: Setup environment
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabihf bc bison flex libssl-dev make
+
+      - name: Build Kernel
+        run: |
+          export ARCH=arm
+          export CROSS_COMPILE=arm-linux-gnueabihf-
+          make sirius_defconfig
+          make -j$(nproc)
+
+      - name: Upload zImage
+        uses: actions/upload-artifact@v3
+        with:
+          name: zImage
+          path: arch/arm/boot/zImage
